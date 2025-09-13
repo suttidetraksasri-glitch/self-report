@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Emergency Report</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: radial-gradient(circle at top, #0a0f2c, #000);
+      color: white;
+      overflow-x: hidden;
+    }
+    #bgCanvas { position: fixed; top: 0; left: 0; z-index: -1; }
+    .container {
+      max-width: 800px;
+      margin: auto;
+      padding: 2rem;
+      text-align: center;
+    }
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      color: #ff3333;
+      text-shadow: 0 0 10px #ff3333, 0 0 20px #ff3333;
+    }
+    .subtitle {
+      font-size: 1.2rem;
+      margin-bottom: 2rem;
+      color: #ccc;
+    }
+    .emergency-number {
+      font-size: 1.5rem;
+      margin-bottom: 2rem;
+      color: #00eaff;
+      text-shadow: 0 0 5px #00eaff;
+    }
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+    .btn {
+      background: linear-gradient(to right, #0033cc, #ff0000);
+      color: white;
+      border: none;
+      padding: 0.7rem 1.5rem;
+      font-size: 1rem;
+      border-radius: 5px;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(255,255,255,0.2);
+    }
+    .form {
+      background: rgba(255,255,255,0.05);
+      padding: 1rem;
+      border-radius: 8px;
+      margin-top: 2rem;
+    }
+    .form input, .form textarea {
+      width: 100%;
+      padding: 0.7rem;
+      margin: 0.5rem 0;
+      border-radius: 5px;
+      border: none;
+      background: rgba(255,255,255,0.1);
+      color: white;
+    }
+    .form button {
+      background: #00eaff;
+      color: black;
+      border: none;
+      padding: 0.7rem 1.5rem;
+      font-size: 1rem;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .confirmation {
+      margin-top: 2rem;
+      padding: 1rem;
+      background: rgba(0, 255, 0, 0.1);
+      border: 1px solid #00ff99;
+      border-radius: 8px;
+      color: #00ff99;
+      display: none;
+    }
+    footer {
+      margin-top: 2rem;
+      font-size: 0.8rem;
+      opacity: 0.6;
+      color: #aaa;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+
+  <div class="container">
+    <h1>Report an Emergency</h1>
+    <p class="subtitle">If you are in danger or witness an emergency, contact authorities immediately.</p>
+    <div class="emergency-number">📞 Call 191 (Thailand Emergency Hotline)</div>
+
+    <div class="buttons">
+      <button class="btn">🚒 Fire</button>
+      <button class="btn">🚑 Medical</button>
+      <button class="btn">🚓 Police</button>
+      <button class="btn">⚠️ Other</button>
+    </div>
+
+    <div class="form">
+      <h2>Submit a Report</h2>
+      <input type="text" id="name" placeholder="Your Name (optional)" />
+      <input type="text" id="location" placeholder="Location of Emergency" required />
+      <textarea id="description" rows="4" placeholder="Describe the situation..." required></textarea>
+      <button onclick="submitReport()">Send Report</button>
+    </div>
+
+    <div class="confirmation" id="confirmationBox"></div>
+
+    <footer>
+      <p>© 2023 Emergency Response Portal. All rights reserved.</p>
+    </footer>
+  </div>
+
+  <script>
+    function submitReport() {
+      const name = document.getElementById('name').value.trim();
+      const location = document.getElementById('location').value.trim();
+      const description = document.getElementById('description').value.trim();
+      const box = document.getElementById('confirmationBox');
+
+      if (!location || !description) {
+        alert("Please fill in the location and description.");
+        return;
+      }
+
+      box.innerHTML = `
+        ✅ Report submitted successfully.<br><br>
+        <strong>Name:</strong> ${name || 'Anonymous'}<br>
+        <strong>Location:</strong> ${location}<br>
+        <strong>Description:</strong> ${description}
+      `;
+      box.style.display = 'block';
+
+      // Clear form
+      document.getElementById('name').value = '';
+      document.getElementById('location').value = '';
+      document.getElementById('description').value = '';
+    }
+
+    // Background animation
+    const canvas = document.getElementById('bgCanvas');
+    const ctx = canvas.getContext('2d');
+    let dots = [];
+    const numDots = 80;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    for (let i = 0; i < numDots; i++) {
+      dots.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2 + 1,
+        dx: (Math.random() - 0.5) * 0.3,
+        dy: (Math.random() - 0.5) * 0.3,
+        opacity: Math.random(),
+        fade: Math.random() * 0.02 + 0.005
+      });
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      dots.forEach(dot => {
+        ctx.beginPath();
+        ctx.fillStyle = `rgba(0, 153, 255, ${dot.opacity})`;
+        ctx.arc(dot.x, dot.y, dot.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        dot.x += dot.dx;
+        dot.y += dot.dy;
+
+        if (dot.x < 0 || dot.x > canvas.width) dot.dx *= -1;
+        if (dot.y < 0 || dot.y > canvas.height) dot.dy *= -1;
+
+        dot.opacity += dot.fade;
+        if (dot.opacity <= 0 || dot.opacity >= 1) dot.fade *= -1;
+      });
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
